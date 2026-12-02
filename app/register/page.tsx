@@ -3,44 +3,50 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Dumbbell, Trophy, Zap, CheckCircle2 } from "lucide-react";
-import { useAuthGuard } from "@/hooks/useAuthGuard";
+import {
+  ArrowRight,
+  Award,
+  CheckCircle2,
+  Dumbbell,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  ShieldCheck,
+  Sparkles,
+  User,
+} from "lucide-react";
 import { apiClient } from "@/lib/api";
 import { CONFIG } from "@/lib/config";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { isChecking } = useAuthGuard({ requireAuth: false });
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-  if (isChecking) return null;
-
-  const handleRegister = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
     setLoading(true);
+    setError("");
+    setSuccess("");
 
     try {
-      await apiClient("/auth/register", {
+      await apiClient(CONFIG.ENDPOINTS.REGISTER, {
         method: "POST",
         body: JSON.stringify({ username, password }),
       });
 
-      router.push(CONFIG.ROUTES.LOGIN);
+      setSuccess("Account created! Redirecting to sign in...");
+      setTimeout(() => {
+        router.push(CONFIG.ROUTES.LOGIN);
+      }, 1200);
     } catch (err: any) {
       setError(err.message || "Registration failed. Please try again.");
     } finally {
@@ -49,125 +55,193 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-2 bg-background">
-      {/* Left Side: Gym Branding & Membership Benefits */}
-      <div className="hidden lg:flex flex-col justify-between bg-zinc-950 text-white p-12 border-r border-zinc-800">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-primary text-primary-foreground">
-            <Dumbbell className="h-6 w-6" />
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-zinc-50 dark:bg-zinc-950">
+      {/* Left Brand Showcase with Gym Background Photo */}
+      <div className="relative hidden lg:flex flex-col justify-between p-12 text-white overflow-hidden bg-zinc-950">
+        {/* Background Gym Image */}
+        <img
+          src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=1920&auto=format&fit=crop"
+          alt="Athlete training at IronCore Gym"
+          className="absolute inset-0 h-full w-full object-cover object-center scale-105 opacity-45"
+        />
+        {/* Layered Dark Vignette & Gradient Overlays for Readability */}
+        <div className="absolute inset-0 bg-linear-to-t from-zinc-950 via-zinc-950/75 to-zinc-950/50" />
+        <div className="absolute inset-0 bg-linear-to-r from-zinc-950/80 via-transparent to-zinc-950/40" />
+
+        {/* Top Brand Header */}
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 border border-white/15 backdrop-blur-md shadow-lg">
+            <Dumbbell className="h-5 w-5 text-white" />
           </div>
-          <span className="text-xl font-extrabold tracking-wider uppercase">
-            IRONCORE GYM
-          </span>
+          <div>
+            <span className="font-bold tracking-widest text-sm uppercase block">
+              IRONCORE GYM
+            </span>
+            <span className="text-[11px] text-zinc-400 tracking-wide">
+              PERFORMANCE &amp; STRENGTH CLUB
+            </span>
+          </div>
         </div>
 
-        <div className="space-y-6 max-w-md">
-          <h1 className="text-4xl font-extrabold tracking-tight leading-tight">
-            START YOUR TRANSFORMATION TODAY.
+        {/* Center Hero Copy */}
+        <div className="relative z-10 max-w-lg space-y-6 my-auto">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-xs font-medium text-zinc-200">
+            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            New Member Enrollment Open
+          </div>
+
+          <h1 className="text-4xl xl:text-5xl font-extrabold tracking-tight leading-[1.1] uppercase">
+            START YOUR <br />
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-white via-zinc-200 to-zinc-400">
+              TRANSFORMATION TODAY.
+            </span>
           </h1>
-          <p className="text-zinc-400 text-base">
+
+          <p className="text-zinc-300 text-sm xl:text-base leading-relaxed">
             Create your member account to unlock full access to our training
             floor, group fitness classes, and personalized progress tracking.
           </p>
 
-          <div className="space-y-4 pt-4 border-t border-zinc-800">
-            <div className="flex items-center gap-3 text-sm text-zinc-300">
-              <Zap className="h-5 w-5 text-primary shrink-0" />
+          <div className="pt-4 border-t border-white/10 space-y-3.5 text-sm text-zinc-200">
+            <div className="flex items-center gap-3">
+              <div className="h-8 w-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4 text-amber-400" />
+              </div>
               <span>Instant Digital Membership Pass Upon Activation</span>
             </div>
-            <div className="flex items-center gap-3 text-sm text-zinc-300">
-              <Trophy className="h-5 w-5 text-primary shrink-0" />
-              <span>Free Initial Fitness Assessment & Goal Planning</span>
+            <div className="flex items-center gap-3">
+              <div className="h-8 w-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+                <Award className="w-4 h-4 text-emerald-400" />
+              </div>
+              <span>Free Initial Fitness Assessment &amp; Goal Planning</span>
             </div>
-            <div className="flex items-center gap-3 text-sm text-zinc-300">
-              <CheckCircle2 className="h-5 w-5 text-primary shrink-0" />
-              <span>Flexible Monthly & Annual Membership Tiers</span>
+            <div className="flex items-center gap-3">
+              <div className="h-8 w-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-4 h-4 text-sky-400" />
+              </div>
+              <span>Flexible Monthly &amp; Annual Membership Tiers</span>
             </div>
           </div>
         </div>
 
-        <p className="text-xs text-zinc-500">
-          © {new Date().getFullYear()} IronCore Fitness Club. All rights reserved.
-        </p>
+        {/* Bottom Copyright */}
+        <div className="relative z-10 flex items-center justify-between text-xs text-zinc-400">
+          <span>© 2026 IronCore Fitness Club. All rights reserved.</span>
+          <span className="hidden xl:inline text-zinc-500">
+            Strength • Conditioning • Community
+          </span>
+        </div>
       </div>
 
-      {/* Right Side: Registration Form */}
-      <div className="flex items-center justify-center p-6 sm:p-12">
-        <div className="w-full max-w-md space-y-6">
-          {/* Mobile Logo Header */}
-          <div className="flex lg:hidden items-center justify-center gap-2 mb-4">
-            <div className="p-2 rounded-lg bg-primary text-primary-foreground">
-              <Dumbbell className="h-5 w-5" />
-            </div>
-            <span className="text-lg font-extrabold tracking-wider uppercase">
-              IRONCORE GYM
-            </span>
+      {/* Right Sign-Up Form Section */}
+      <div className="flex flex-col justify-center items-center p-6 sm:p-12 bg-white dark:bg-zinc-950">
+        {/* Mobile Brand Header */}
+        <div className="flex lg:hidden items-center gap-2.5 mb-8">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-900 text-white dark:bg-white dark:text-zinc-900">
+            <Dumbbell className="h-5 w-5" />
+          </div>
+          <span className="font-bold tracking-wider text-sm uppercase">
+            IRONCORE GYM
+          </span>
+        </div>
+
+        <div className="w-full max-w-100 space-y-6">
+          <div className="space-y-2 text-center sm:text-left">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+              Become a Member
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Create your gym account to choose a membership plan and get
+              started.
+            </p>
           </div>
 
-          <Card className="border-border/60 shadow-lg">
-            <CardHeader className="space-y-1">
-              <CardTitle className="text-2xl font-bold">Become a Member</CardTitle>
-              <CardDescription>
-                Create your gym account to choose a membership plan and get started.
-              </CardDescription>
-            </CardHeader>
+          {error && (
+            <div className="p-3.5 text-sm text-red-700 bg-red-50 dark:bg-red-950/50 dark:text-red-300 rounded-xl border border-red-200 dark:border-red-900">
+              {error}
+            </div>
+          )}
 
-            <form onSubmit={handleRegister}>
-              <CardContent className="space-y-4">
-                {error && (
-                  <div className="p-3 text-sm text-red-500 bg-red-50 dark:bg-red-950/50 rounded-md border border-red-200 dark:border-red-900">
-                    {error}
-                  </div>
-                )}
+          {success && (
+            <div className="flex items-center gap-2 p-3.5 text-sm text-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 dark:text-emerald-300 rounded-xl border border-emerald-200 dark:border-emerald-900">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{success}</span>
+            </div>
+          )}
 
-                <div className="space-y-2">
-                  <Label htmlFor="username">Choose Username</Label>
-                  <Input
-                    id="username"
-                    type="text"
-                    placeholder="e.g. alex_fitness"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    disabled={loading}
-                    required
-                  />
-                </div>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="username">Choose Username</Label>
+              <div className="relative">
+                <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  id="username"
+                  type="text"
+                  placeholder="e.g. fimperial"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="pl-10 h-11 rounded-xl"
+                  required
+                />
+              </div>
+            </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="password">Create Password</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    disabled={loading}
-                    required
-                  />
-                </div>
-              </CardContent>
-
-              <CardFooter className="flex flex-col gap-4">
-                <Button
-                  type="submit"
-                  className="w-full font-semibold"
-                  disabled={loading}
+            <div className="space-y-2">
+              <Label htmlFor="password">Create Password</Label>
+              <div className="relative">
+                <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="••••••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="pl-10 pr-10 h-11 rounded-xl"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  {loading ? "Creating Membership..." : "Create Member Account"}
-                </Button>
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
+            </div>
 
-                <p className="text-sm text-center text-muted-foreground">
-                  Already have a gym account?{" "}
-                  <Link
-                    href={CONFIG.ROUTES.LOGIN}
-                    className="text-primary font-medium underline underline-offset-4 hover:opacity-80"
-                  >
-                    Sign In
-                  </Link>
-                </p>
-              </CardFooter>
-            </form>
-          </Card>
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full h-11 rounded-xl font-semibold bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 transition-all shadow-sm mt-2"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Creating Membership...
+                </>
+              ) : (
+                <>
+                  Create Gym Account
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </>
+              )}
+            </Button>
+          </form>
+
+          <div className="pt-2 text-center text-sm text-muted-foreground">
+            Already have a gym account?{" "}
+            <Link
+              href={CONFIG.ROUTES.LOGIN}
+              className="font-semibold text-foreground underline underline-offset-4 hover:opacity-80"
+            >
+              Sign In
+            </Link>
+          </div>
         </div>
       </div>
     </div>

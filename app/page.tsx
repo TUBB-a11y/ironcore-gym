@@ -1,126 +1,60 @@
+// app/page.tsx
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { useAuthGuard } from "@/hooks/useAuthGuard";
-import { clearTokens } from "@/lib/auth";
-import { apiClient } from "@/lib/api";
-import { CONFIG } from "@/lib/config";
+import Link from "next/link";
+import { Dumbbell, ArrowRight, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CONFIG } from "@/lib/config";
 
-export default function NewAppPage() {
-  const router = useRouter();
-  const { isChecking } = useAuthGuard({ requireAuth: true });
-  
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
-
-  if (isChecking) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="text-sm text-muted-foreground">Verifying session...</p>
-      </div>
-    );
-  }
-
-  const handleLogout = () => {
-    clearTokens();
-    router.push(CONFIG.ROUTES.LOGIN);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setMessage("");
-
-    try {
-      // Example API call using your existing apiClient
-      await apiClient("/items", {
-        method: "POST",
-        body: JSON.stringify({ title, description }),
-      });
-      setMessage("Saved successfully!");
-      setTitle("");
-      setDescription("");
-    } catch (err: any) {
-      setMessage(err.message || "Something went wrong.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
+export default function HomePage() {
   return (
-    <div className="min-h-screen p-8 bg-background">
-      <div className="max-w-4xl mx-auto space-y-6">
-        <header className="flex justify-between items-center border-b pb-4">
-          <div className="flex items-center gap-4">
-            <h1 className="text-3xl font-bold tracking-tight">New Page</h1>
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-zinc-950 px-6 text-zinc-100 overflow-hidden">
+      <img
+        src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1920&auto=format&fit=crop"
+        alt="IronCore Gym"
+        className="absolute inset-0 h-full w-full object-cover opacity-20"
+      />
+      <div className="absolute inset-0 bg-linear-to-b from-zinc-950/80 via-zinc-950/90 to-zinc-950" />
+
+      <div className="relative z-10 max-w-xl text-center space-y-6">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md">
+          <Dumbbell className="h-7 w-7 text-white" />
+        </div>
+
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-widest text-zinc-400">
+            Performance &amp; Strength Club
+          </p>
+          <h1 className="text-4xl sm:text-5xl font-extrabold uppercase tracking-tight text-white">
+            IRONCORE GYM
+          </h1>
+          <p className="text-sm sm:text-base text-zinc-400">
+            Staff &amp; Member Command Portal. Manage trainers, contracts,
+            membership tiers, and trainee coaching assignments.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <Link href={CONFIG.ROUTES.LOGIN}>
+            <Button className="bg-white hover:bg-zinc-200 text-zinc-950 font-semibold rounded-xl h-11 px-6">
+              Sign In to Portal
+              <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </Link>
+          <Link href={CONFIG.ROUTES.REGISTER}>
             <Button
               variant="outline"
-              onClick={() => router.push(CONFIG.ROUTES.DASHBOARD)}
+              className="bg-zinc-900/80 border-zinc-700 text-zinc-200 hover:bg-zinc-800 hover:text-white rounded-xl h-11 px-6"
             >
-              Back to Dashboard
+              Register Staff Account
             </Button>
-          </div>
-          <Button variant="destructive" onClick={handleLogout}>
-            Logout
-          </Button>
-        </header>
+          </Link>
+        </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Create Item</CardTitle>
-            <CardDescription>
-              Fill out the details below to submit a new entry.
-            </CardDescription>
-          </CardHeader>
-          <form onSubmit={handleSubmit}>
-            <CardContent className="space-y-4">
-              {message && (
-                <div className="p-3 text-sm rounded-md border bg-muted">
-                  {message}
-                </div>
-              )}
-              <div className="space-y-2">
-                <Label htmlFor="title">Title</Label>
-                <Input
-                  id="title"
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="description">Description</Label>
-                <Input
-                  id="description"
-                  type="text"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  required
-                />
-              </div>
-            </CardContent>
-            <CardFooter>
-              <Button type="submit" disabled={loading}>
-                {loading ? "Saving..." : "Save"}
-              </Button>
-            </CardFooter>
-          </form>
-        </Card>
+        <div className="pt-4 flex items-center justify-center gap-2 text-xs text-zinc-500">
+          <ShieldCheck className="w-4 h-4 text-emerald-400" />
+          <span>Authorized IronCore Personnel Only</span>
+        </div>
       </div>
     </div>
   );
